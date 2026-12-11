@@ -94,15 +94,15 @@ function initScrollAnimations() {
   document.querySelectorAll('[data-gsap-reveal]').forEach((el) => {
     gsap.fromTo(
       el,
-      { opacity: 0, y: 28 },
+      { opacity: 0, y: 18 },
       {
         opacity: 1,
         y: 0,
-        duration: 1.1,
+        duration: 0.7,
         ease: 'power3.out',
         // Leave no inline transform behind — hover and fullscreen rely on it
         clearProps: 'transform',
-        scrollTrigger: { trigger: el, start: 'top 90%' },
+        scrollTrigger: { trigger: el, start: 'top 95%' },
       }
     );
   });
@@ -111,15 +111,15 @@ function initScrollAnimations() {
   document.querySelectorAll('[data-gsap-stagger]').forEach((group) => {
     gsap.fromTo(
       group.children,
-      { opacity: 0, y: 32 },
+      { opacity: 0, y: 20 },
       {
         opacity: 1,
         y: 0,
-        duration: 0.95,
+        duration: 0.65,
         ease: 'power3.out',
         stagger: 0.09,
         clearProps: 'transform',
-        scrollTrigger: { trigger: group, start: 'top 88%' },
+        scrollTrigger: { trigger: group, start: 'top 94%' },
       }
     );
   });
@@ -160,25 +160,6 @@ function initScrollAnimations() {
           start: 'top top',
           end: 'bottom top',
           scrub: 1,
-        },
-      }
-    );
-  }
-
-  // Record — the brass spine draws downward as the posts scroll past
-  const timeline = document.querySelector('.timeline');
-  if (timeline) {
-    gsap.fromTo(
-      timeline,
-      { '--spine': 0 },
-      {
-        '--spine': 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: timeline,
-          start: 'top 80%',
-          end: 'bottom 60%',
-          scrub: 0.6,
         },
       }
     );
@@ -700,9 +681,15 @@ function initWriting() {
 
   const render = (posts) => {
     if (!Array.isArray(posts) || !posts.length) return;
-    list.innerHTML = posts
-      .filter((p) => p && p.title && p.url)
-      .slice(0, limit)
+    const valid = posts.filter((p) => p && p.title && p.url);
+    const selected =
+      limit < Infinity
+        ? [
+            ...valid.filter((p) => p.featured === true),
+            ...valid.filter((p) => p.featured !== true),
+          ].slice(0, limit)
+        : valid;
+    list.innerHTML = selected
       .map((p) => {
         const excerpt = p.excerpt
           ? `<span class="writing__excerpt">${escapeHtml(p.excerpt)}</span>`
@@ -816,6 +803,7 @@ function initBrief() {
   const bodyEl = document.getElementById('brief-body');
   const status = document.getElementById('brief-status');
   const copyButton = document.getElementById('brief-copy');
+  const gmailLink = document.getElementById('brief-gmail');
   let statusTimer;
 
   const say = (text) => {
@@ -850,10 +838,25 @@ function initBrief() {
     message.placeholder = intent.placeholder;
 
     const { subject, body } = compose();
-    const started = Boolean(message.value.trim() || form.elements.name.value.trim());
+    const started = Boolean(
+      message.value.trim() ||
+      form.elements.name.value.trim() ||
+      form.elements.organisation.value.trim() ||
+      crossingTime
+    );
     preview.hidden = !started;
     subjectEl.textContent = 'Subject: ' + subject;
     bodyEl.textContent = body;
+
+    if (gmailLink) {
+      gmailLink.href =
+        'https://mail.google.com/mail/?view=cm&to=' +
+        encodeURIComponent(EMAIL) +
+        '&su=' +
+        encodeURIComponent(subject) +
+        '&body=' +
+        encodeURIComponent(body);
+    }
   };
 
   form.addEventListener('input', update);
@@ -886,11 +889,32 @@ function initBrief() {
   });
 
   // Calls to action elsewhere on the page preset the subject, then the
-  // anchor scrolls here; focus follows once the scroll has settled
+  // anchor scrolls here; focus follows once the scroll has settled unless
+  // the reader interacts in the meantime
+  let focusTimer = null;
+  let cancelFocus = null;
   document.querySelectorAll('[data-intent]').forEach((link) => {
     link.addEventListener('click', () => {
       setIntent(link.dataset.intent);
-      setTimeout(() => message.focus({ preventScroll: true }), 1100);
+      if (cancelFocus) cancelFocus();
+      let cancelled = false;
+      const abort = () => {
+        cancelled = true;
+        if (cancelFocus) cancelFocus();
+      };
+      const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+      events.forEach((type) => window.addEventListener(type, abort, { once: true, passive: true }));
+      cancelFocus = () => {
+        clearTimeout(focusTimer);
+        focusTimer = null;
+        events.forEach((type) => window.removeEventListener(type, abort));
+        cancelFocus = null;
+      };
+      focusTimer = setTimeout(() => {
+        const cleanup = cancelFocus;
+        if (cleanup) cleanup();
+        if (!cancelled) message.focus({ preventScroll: true });
+      }, 1100);
     });
   });
 
@@ -987,6 +1011,33 @@ function initHashArrival() {
 
 
 /* ============================================================
+   MAILING LIST SIGNUP
+   Every form[data-signup] posts to Kit. Set KIT_FORM_ID to the
+   numeric id from the Kit form's embed code (app.kit.com/forms/
+   <id>/subscriptions). Until it is set, forms do not submit.
+   ============================================================ */
+
+const KIT_FORM_ID = '10178356';
+
+function initSignup() {
+  const forms = document.querySelectorAll('form[data-signup]');
+  if (!forms.length) return;
+
+  forms.forEach((form) => {
+    const status = form.querySelector('.signup__status');
+    if (KIT_FORM_ID) {
+      form.action = `https://app.kit.com/forms/${KIT_FORM_ID}/subscriptions`;
+      return;
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (status) status.textContent = 'Signup opens shortly.';
+    });
+  });
+}
+
+
+/* ============================================================
    INIT
    ============================================================ */
 
@@ -1011,33 +1062,12 @@ document.addEventListener('DOMContentLoaded', () => {
     initBrief,
     initGame,
     initHashArrival,
+    initSignup,
   ].forEach((init) => {
     try {
       init();
     } catch (err) {
       console.error(init.name + ' failed:', err);
     }
-  });
-});
-
-
-/* ============================================================
-   MAILING LIST SIGNUP
-   Every form[data-signup] posts to Kit. Set KIT_FORM_ID to the
-   numeric id from the Kit form's embed code (app.kit.com/forms/
-   <id>/subscriptions). Until it is set, forms do not submit.
-   ============================================================ */
-
-const KIT_FORM_ID = '10178356';
-
-document.querySelectorAll('form[data-signup]').forEach((form) => {
-  const status = form.querySelector('.signup__status');
-  if (KIT_FORM_ID) {
-    form.action = `https://app.kit.com/forms/${KIT_FORM_ID}/subscriptions`;
-    return;
-  }
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (status) status.textContent = 'Signup opens shortly.';
   });
 });
