@@ -773,12 +773,12 @@ function initCopyEmail() {
    ============================================================ */
 
 const INTENTS = {
-  data: { subject: 'A data story', placeholder: 'What the data is, and who needs to understand it.' },
-  role: { subject: 'A role', placeholder: 'The role, the organisation, and where it is based.' },
-  project: { subject: 'A project', placeholder: 'What should exist that does not — and who it is for.' },
-  advice: { subject: 'Advice or training', placeholder: 'The team, the subject, and the timing.' },
-  question: { subject: 'A question', placeholder: 'Ask it plainly.' },
-  other: { subject: 'Something else', placeholder: 'Say what it is.' },
+  data: { subject: 'A data story', placeholder: 'What the data is and who needs to read it.' },
+  role: { subject: 'A role', placeholder: 'The role, organisation, and location.' },
+  project: { subject: 'A project', placeholder: 'What you want to build and who will use it.' },
+  advice: { subject: 'Advice or training', placeholder: 'The team, topic, and rough timeline.' },
+  question: { subject: 'A question', placeholder: 'What would you like to ask?' },
+  other: { subject: 'Something else', placeholder: 'What are you writing about?' },
 };
 
 // Set by the Interlude when all six beacons are lit — noted in the message
@@ -867,7 +867,7 @@ function initBrief() {
     event.preventDefault();
     const { subject, body, empty } = compose();
     if (empty) {
-      say('A line or two first');
+      say('Add a short message first');
       message.focus();
       return;
     }
@@ -879,7 +879,7 @@ function initBrief() {
   copyButton.addEventListener('click', () => {
     const { subject, body, empty } = compose();
     if (empty) {
-      say('A line or two first');
+      say('Add a short message first');
       message.focus();
       return;
     }
@@ -957,7 +957,7 @@ function initGame() {
 
     root.dataset.state = 'loading';
     start.disabled = true;
-    status.textContent = 'Raising the sail…';
+    status.textContent = 'Loading…';
 
     import('./game.js')
       .then((mod) => {
@@ -970,8 +970,8 @@ function initGame() {
         console.error('Interlude failed to start:', err);
         fail(
           location.protocol === 'file:'
-            ? 'The crossing needs the site served over HTTP — it cannot sail from a file on disk.'
-            : 'This device cannot make the crossing — 3D graphics are unavailable. The rest of the page stands.'
+            ? 'This 3D game needs to be served over HTTP rather than opened directly from disk.'
+            : 'WebGL 3D graphics are not available on this device.'
         );
       });
   });

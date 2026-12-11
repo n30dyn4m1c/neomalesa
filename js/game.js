@@ -19,14 +19,14 @@ const BRASS = 0xc5a880;
 const BRASS_HOT = 0xffdcae;
 const NIGHT = 0x090c11;
 
-// What each beacon stands for — the record, one light at a time
+// What each beacon stands for
 const BEACONS = [
-  { x: 0, z: 150, r: 26, title: 'Systems', text: 'Leads in-house software development at the University of Papua New Guinea.' },
-  { x: -172, z: 70, r: 22, title: 'Data', text: 'Grand Pacific Prize, Pacific Dataviz Challenge 2026 — The Ocean Knows First.' },
-  { x: -150, z: -112, r: 28, title: 'Applied AI', text: 'Eight AI thinking tools, built and released free.' },
-  { x: 18, z: -190, r: 20, title: 'Open Tools', text: 'Eleven tools free to the public — from a GPA calculator to a gold trading bot.' },
-  { x: 180, z: -92, r: 26, title: 'Writing', text: 'Essays on Papua New Guinea, data, and technology, published since 2018.' },
-  { x: 162, z: 98, r: 22, title: 'Abide Tech', text: 'An ICT consultancy for PNG and the Pacific. Founded 2026.' },
+  { x: 0, z: 150, r: 26, title: 'Data', text: 'Won the Grand Pacific Prize at the Pacific Dataviz Challenge 2026 for The Ocean Knows First.' },
+  { x: -172, z: 70, r: 22, title: 'Systems', text: 'I lead in-house web and software development at the University of Papua New Guinea.' },
+  { x: -150, z: -112, r: 28, title: 'Abide Tech', text: 'Founded Abide Tech in 2026 for client software and data work in PNG and remotely.' },
+  { x: 18, z: -190, r: 20, title: 'Open Tools', text: 'Free public tools, including a UPNG GPA calculator and an Android 360° camera app.' },
+  { x: 180, z: -92, r: 26, title: 'Writing', text: 'Essays on PNG technology, policy, and data published on Medium since 2018.' },
+  { x: 162, z: 98, r: 22, title: 'Applied AI', text: 'Eight open Gemini and ChatGPT prompts for structured research and analysis.' },
 ];
 
 const WORLD_LIMIT = 300;   // beyond this the current turns the boat back
@@ -651,7 +651,7 @@ export function createGame(root) {
           state.z *= (WORLD_LIMIT + 26) / out;
         }
         if (!ui.toast.classList.contains('is-visible')) {
-          showToast('Edge of the chart', 'The current turns the boat', 'The islands lie behind.', 2600);
+          showToast('Edge of the map', 'Turning back', 'The islands are behind you.', 2600);
         }
       }
 
@@ -873,7 +873,7 @@ export function createGame(root) {
     state.mode = 'playing';
     root.dataset.state = 'playing';
     resize();
-    showToast('Under way', 'Six islands lie dark', 'Follow the arrow to the nearest. Pass close under its beacon to light it.', 6000);
+    showToast('Sailing', 'Six beacons to light', 'Follow the arrow and sail close to each island to light its beacon.', 6000);
     canvas.focus({ preventScroll: true });
     wake();
   }
