@@ -10,6 +10,7 @@ the list does.
 Runs in the GitHub Action (and locally) with no third-party dependencies.
 """
 
+import argparse
 import html
 import re
 import sys
@@ -19,10 +20,23 @@ from datetime import datetime, timedelta, timezone
 README_URL = "https://raw.githubusercontent.com/n30dyn4m1c/n30dyn4m1c/main/README.md"
 PAGE = "now.html"
 MAX_EXPLORED = 10
+MAX_WHEN_LEN = 45
 PNG_TZ = timezone(timedelta(hours=10))  # Port Moresby, UTC+10
 
-BLOCK_RE = re.compile(r"(<!-- NOW-EXPLORING:START[^>]*-->\n)(.*?)(\n[ \t]*<!-- NOW-EXPLORING:END -->)", re.S)
-UPDATED_RE = re.compile(r"(<!-- NOW-UPDATED:START -->)(.*?)(<!-- NOW-UPDATED:END -->)", re.S)
+BLOCK_RE = re.compile(
+    r"(<!-- NOW-EXPLORING:START[^>]*-->\n)(.*?)(\n[ \t]*<!-- NOW-EXPLORING:END -->)",
+    re.S,
+)
+UPDATED_RE = re.compile(
+    r"(<!-- NOW-UPDATED:START -->)(.*?)(<!-- NOW-UPDATED:END -->)",
+    re.S,
+)
+SUMMARY_RE = re.compile(r"<summary\b[^>]*>.*?</summary>", re.S | re.I)
+DETAILS_TAG_RE = re.compile(r"</?details\b[^>]*>", re.I)
+ITEM_SPLIT_RE = re.compile(r"<br\s*/?>|</?li\b[^>]*>|&middot;|·", re.I)
+SUB_TAG_RE = re.compile(r"<sub\b[^>]*>", re.I)
+TRAILING_SUB_RE = re.compile(r"^\s*(.*?)\s*<sub\b[^>]*>(.*?)</sub>\s*$", re.S | re.I)
+ENTRIES_ARTIFACT_RE = re.compile(r"\b\d+\s+entries?\b", re.I)
 
 
 def fetch(url):
@@ -46,17 +60,47 @@ def text(fragment):
 
 
 def parse_items(cell):
-    """Split a '·'-separated cell into (name, when) pairs."""
+    """Split an HTML cell into (name, when) pairs.
+
+    Supports <br>, <li>, and middot-separated items, and strips collapsible
+    <details><summary>...</summary>...</details> chrome before splitting.
+    """
     items = []
     if not cell:
         return items
-    for part in re.split(r"&middot;|·", cell):
-        m = re.match(r"\s*(.*?)\s*<sub>(.*?)</sub>\s*$", part, re.S)
+
+    cleaned = SUMMARY_RE.sub("", cell)
+    cleaned = DETAILS_TAG_RE.sub("", cleaned)
+
+    for part in ITEM_SPLIT_RE.split(cleaned):
+        if len(SUB_TAG_RE.findall(part)) > 1:
+            raise ValueError(
+                f"multiple <sub> tags in one item (unrecognised separator?): {text(part)!r}"
+            )
+        m = TRAILING_SUB_RE.match(part)
         name, when = (m.group(1), m.group(2)) if m else (part, "")
         name, when = text(name), text(when)
-        if name:
-            items.append((name, when))
+        if not name:
+            continue
+        items.append((name, when))
     return items
+
+
+def validate_items(exploring, explored):
+    """Raise ValueError if parsed items look empty or malformed."""
+    all_items = list(exploring) + list(explored)
+    if not all_items:
+        raise ValueError("zero items parsed from README")
+
+    for name, when in all_items:
+        if len(when) > MAX_WHEN_LEN:
+            raise ValueError(
+                f"parsed 'when' exceeds {MAX_WHEN_LEN} chars ({len(when)}): {when!r}"
+            )
+        if ENTRIES_ARTIFACT_RE.search(name) or ENTRIES_ARTIFACT_RE.search(when):
+            raise ValueError(
+                f"summary artifact found in parsed item: ({name!r}, {when!r})"
+            )
 
 
 def render_group(label, items, indent="          "):
@@ -74,17 +118,36 @@ def render_group(label, items, indent="          "):
     return "\n".join(lines)
 
 
-def main():
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Update now.html Exploring rows from the GitHub profile README."
+    )
+    parser.add_argument(
+        "--input",
+        dest="input_path",
+        help=f"Read profile README from a local file instead of fetching {README_URL}.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
     try:
-        readme = fetch(README_URL)
-    except Exception as exc:  # network failure: leave the page as it is
-        print(f"could not fetch README: {exc}", file=sys.stderr)
+        if args.input_path:
+            with open(args.input_path, encoding="utf-8") as fh:
+                readme = fh.read()
+        else:
+            readme = fetch(README_URL)
+    except Exception as exc:  # network or IO failure: leave the page as it is
+        print(f"could not read README: {exc}", file=sys.stderr)
         return 1
 
-    exploring = parse_items(row_cell(readme, "exploring"))
-    explored = parse_items(row_cell(readme, "explored"))[:MAX_EXPLORED]
-    if not exploring and not explored:
-        print("no exploring rows found in README — page left unchanged", file=sys.stderr)
+    try:
+        exploring = parse_items(row_cell(readme, "exploring"))
+        explored = parse_items(row_cell(readme, "explored"))[:MAX_EXPLORED]
+        validate_items(exploring, explored)
+    except ValueError as exc:
+        print(f"sanity check failed — page left unchanged: {exc}", file=sys.stderr)
         return 1
 
     groups = []

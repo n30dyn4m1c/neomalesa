@@ -12,21 +12,21 @@
 
 import * as THREE from '../assets/vendor/three.module.min.js';
 
-const EMAIL = 'neomalesa@protonmail.com';
 const BEST_KEY = 'neomalesa.crossing.best';
+const tmpTarget = new THREE.Vector3();
 
 const BRASS = 0xc5a880;
 const BRASS_HOT = 0xffdcae;
 const NIGHT = 0x090c11;
 
-// What each beacon stands for — the record, one light at a time
+// What each beacon stands for
 const BEACONS = [
-  { x: 0, z: 150, r: 26, title: 'Systems', text: 'Leads in-house software development at the University of Papua New Guinea.' },
-  { x: -172, z: 70, r: 22, title: 'Data', text: 'Grand Pacific Prize, Pacific Dataviz Challenge 2026 — The Ocean Knows First.' },
-  { x: -150, z: -112, r: 28, title: 'Applied AI', text: 'Eight AI thinking tools, built and released free.' },
-  { x: 18, z: -190, r: 20, title: 'Open Tools', text: 'Eleven tools free to the public — from a GPA calculator to a gold trading bot.' },
-  { x: 180, z: -92, r: 26, title: 'Writing', text: 'Essays on Papua New Guinea, data, and technology, published since 2018.' },
-  { x: 162, z: 98, r: 22, title: 'Abide Tech', text: 'An ICT consultancy for PNG and the Pacific. Founded 2026.' },
+  { x: 0, z: 150, r: 26, title: 'Data', text: 'Won the Grand Pacific Prize at the Pacific Dataviz Challenge 2026 for The Ocean Knows First.' },
+  { x: -172, z: 70, r: 22, title: 'Systems', text: 'I lead in-house web and software development at the University of Papua New Guinea.' },
+  { x: -150, z: -112, r: 28, title: 'Abide Tech', text: 'Founded Abide Tech in 2026 for client software and data work in PNG and remotely.' },
+  { x: 18, z: -190, r: 20, title: 'Open Tools', text: 'Free public tools, including a UPNG GPA calculator and an Android 360° camera app.' },
+  { x: 180, z: -92, r: 26, title: 'Writing', text: 'Essays on PNG technology, policy, and data published on Medium since 2018.' },
+  { x: 162, z: 98, r: 22, title: 'Applied AI', text: 'Eight open Gemini and ChatGPT prompts for structured research and analysis.' },
 ];
 
 const WORLD_LIMIT = 300;   // beyond this the current turns the boat back
@@ -209,7 +209,7 @@ export function createGame(root) {
   /* ---------- sea: a faceted sheet that travels with the boat ---------- */
 
   const SEA_SIZE = 720;
-  const SEA_SEGMENTS = 90;
+  const SEA_SEGMENTS = 56;
   const SEA_CELL = SEA_SIZE / SEA_SEGMENTS;
   const seaGeometry = new THREE.PlaneGeometry(SEA_SIZE, SEA_SIZE, SEA_SEGMENTS, SEA_SEGMENTS);
   seaGeometry.rotateX(-Math.PI / 2);
@@ -594,10 +594,7 @@ export function createGame(root) {
     ui.final.textContent = time;
     ui.best.textContent =
       best && state.elapsed >= best ? ' (best: ' + formatTime(best) + ')' : best ? ' — a new best' : '';
-    ui.signal.href =
-      'mailto:' + EMAIL +
-      '?subject=' + encodeURIComponent('All six beacons lit — ' + time) +
-      '&body=' + encodeURIComponent('The crossing is made, in ' + time + '.\n\n');
+    ui.signal.href = '#connect';
 
     chime([587.33, 739.99, 880, 1174.66]);
     document.dispatchEvent(new CustomEvent('crossing:complete', { detail: { time } }));
@@ -654,7 +651,7 @@ export function createGame(root) {
           state.z *= (WORLD_LIMIT + 26) / out;
         }
         if (!ui.toast.classList.contains('is-visible')) {
-          showToast('Edge of the chart', 'The current turns the boat', 'The islands lie behind.', 2600);
+          showToast('Edge of the map', 'Turning back', 'The islands are behind you.', 2600);
         }
       }
 
@@ -732,14 +729,16 @@ export function createGame(root) {
       const orbit = (t - state.wonAt) * 0.07 + state.heading + Math.PI;
       cameraGoal.set(Math.sin(orbit) * 400, 250, Math.cos(orbit) * 400);
       camera.position.lerp(cameraGoal, 1 - Math.exp(-dt * (0.4 + e * 1.2)));
-      cameraTarget.lerp(new THREE.Vector3(0, 10, 0), 1 - Math.exp(-dt * 1.2));
+      tmpTarget.set(0, 10, 0);
+      cameraTarget.lerp(tmpTarget, 1 - Math.exp(-dt * 1.2));
       state.fog = lerp(state.fog, 0.0011, 1 - Math.exp(-dt * 0.9));
       scene.fog.density = state.fog;
     } else {
       const back = 23 + state.speed * 0.12;
       cameraGoal.set(state.x - fx * back, 10.5 + state.speed * 0.05, state.z - fz * back);
       camera.position.lerp(cameraGoal, 1 - Math.exp(-dt * 3.2));
-      cameraTarget.lerp(new THREE.Vector3(state.x + fx * 16, 2.5, state.z + fz * 16), 1 - Math.exp(-dt * 5));
+      tmpTarget.set(state.x + fx * 16, 2.5, state.z + fz * 16);
+      cameraTarget.lerp(tmpTarget, 1 - Math.exp(-dt * 5));
     }
 
     if (state.shake > 0.001) {
@@ -815,6 +814,11 @@ export function createGame(root) {
   };
 
   window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && (state.mode === 'playing' || state.mode === 'won')) {
+      event.preventDefault();
+      stop();
+      return;
+    }
     const action = KEYS[event.key];
     if (!action || !helmActive() || event.metaKey || event.ctrlKey || event.altKey) return;
     input[action] = true;
@@ -869,7 +873,7 @@ export function createGame(root) {
     state.mode = 'playing';
     root.dataset.state = 'playing';
     resize();
-    showToast('Under way', 'Six islands lie dark', 'Follow the arrow to the nearest. Pass close under its beacon to light it.', 6000);
+    showToast('Sailing', 'Six beacons to light', 'Follow the arrow and sail close to each island to light its beacon.', 6000);
     canvas.focus({ preventScroll: true });
     wake();
   }
@@ -886,6 +890,31 @@ export function createGame(root) {
 
   ui.again.addEventListener('click', start);
   ui.quit.addEventListener('click', stop);
+  ui.signal.addEventListener('click', (event) => {
+    event.preventDefault();
+    const jump = () => {
+      const connect = document.getElementById('connect');
+      if (connect) {
+        connect.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+      const briefMessage = document.getElementById('brief-message');
+      if (briefMessage) {
+        setTimeout(() => briefMessage.focus({ preventScroll: true }), 400);
+      }
+    };
+    if (document.fullscreenElement === root && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {}).finally(() => {
+        stop();
+        jump();
+      });
+    } else {
+      stop();
+      jump();
+    }
+  });
 
   ui.sound.addEventListener('click', () => {
     soundOn = !soundOn;

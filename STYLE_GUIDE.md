@@ -101,7 +101,7 @@ The look is dark, restrained, and institutional — a state document more than a
 
 - **Typefaces:** Cormorant Garamond for display (name, headings); Spectral for body.
   Both serif. No sans-serif.
-- **Palette:** Near-black ground (`#0d0f12`); muted gold (`#7E5F18`) as the single accent —
+- **Palette:** Near-black ground (`#0d0f12`); brass (`#c5a880`) as the single accent —
   used for the seal monogram and fine rules, never for large areas.
 - **Mark:** A gold seal monogram "N" in a thin circle (drawn inline as the favicon).
 - **Texture:** A faint film grain over the whole page; engraved ghost roman numerals

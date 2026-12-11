@@ -239,7 +239,7 @@ body::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(13, 15, 18, 0.35) 0%, rgba(13, 15, 18, 0) 60%);
+  background: linear-gradient(180deg, rgba(13, 15, 18, 0.78) 0%, rgba(13, 15, 18, 0.25) 18%, rgba(13, 15, 18, 0) 42%);
   pointer-events: none;
 }
 
@@ -276,6 +276,13 @@ body::after {
 
 /* Mobile: full-width text column — the name can stay monumental */
 @media (max-width: 899px) {
+  .hero__portrait {
+    max-height: 38vh;
+    aspect-ratio: 4 / 3;
+  }
+  .hero__portrait-img {
+    object-position: center 22%;
+  }
   .hero__name {
     font-size: clamp(3rem, 13.5vw, 5rem);
   }
@@ -419,6 +426,7 @@ body::after {
   margin-left: 1.1em;
   color: var(--color-accent);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .hero__clock::before {
@@ -1794,15 +1802,6 @@ body::after {
   line-height: 1.65;
 }
 
-/* Home page summary — titles only, tighter rows */
-.mandates__list--compact .mandates__item {
-  padding-block: clamp(0.9rem, 1.8vw, 1.25rem);
-}
-
-.mandates__list--compact .mandates__title {
-  margin-bottom: 0;
-}
-
 @media (min-width: 900px) {
   .mandates__list {
     display: grid;
@@ -1914,7 +1913,7 @@ body::after {
    ============================================================ */
 
 .viz-only {
-  padding: clamp(1rem, 4vw, 3rem) var(--content-pad-x);
+  padding: clamp(5.5rem, 11vh, 7.5rem) var(--content-pad-x) clamp(1rem, 4vw, 3rem);
 }
 
 .viz-only__link {
@@ -2987,6 +2986,11 @@ html:not(.js) .topbar__toggle { display: none; }
   overflow: hidden;
 }
 
+.card__art--image {
+  padding: 0.75rem;
+  background: var(--color-bg-alt);
+}
+
 .card__motif,
 .card__art--image img {
   width: 100%;
@@ -2996,7 +3000,10 @@ html:not(.js) .topbar__toggle { display: none; }
 
 .card__art--image img {
   object-fit: cover;
-  filter: grayscale(0.4) brightness(0.8);
+  border-radius: 2px;
+  border: 1px solid rgba(var(--color-accent-rgb), 0.14);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  filter: grayscale(0.25) brightness(0.86);
 }
 
 .card__link:hover .card__motif,
@@ -3006,7 +3013,7 @@ html:not(.js) .topbar__toggle { display: none; }
 
 .card__link:hover .card__art--image img,
 .card__link:focus-visible .card__art--image img {
-  transform: scale(1.05);
+  transform: scale(1.03);
   filter: none;
 }
 
@@ -3077,6 +3084,49 @@ html:not(.js) .topbar__toggle { display: none; }
 }
 
 /* The award piece runs the full measure, art beside text */
+.card--feature {
+  display: flex;
+  flex-direction: column;
+}
+
+.card--feature .card__link {
+  height: auto;
+  flex: 1;
+}
+
+.card__footnote {
+  display: block;
+  padding: 0.75rem 1.25rem;
+  margin-top: -1px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.85rem;
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.card__footnote span {
+  display: inline-block;
+  transition: transform 0.35s var(--ease-out-expo);
+}
+
+.card__footnote:hover,
+.card__footnote:focus-visible {
+  position: relative;
+  color: var(--color-ink);
+  background: rgba(var(--color-accent-rgb), 0.06);
+  border-color: rgba(var(--color-accent-rgb), 0.45);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.card__footnote:hover span,
+.card__footnote:focus-visible span {
+  transform: translateX(4px);
+}
+
 @media (min-width: 640px) {
   .card--feature { grid-column: 1 / -1; }
 }
@@ -3124,7 +3174,8 @@ html:not(.js) .topbar__toggle { display: none; }
   .card__link,
   .card__motif,
   .card__art--image img,
-  .card__go span {
+  .card__go span,
+  .card__footnote span {
     transition: none;
     transform: none !important;
   }
@@ -3311,104 +3362,8 @@ html:not(.js) .topbar__toggle { display: none; }
 
 
 /* ============================================================
-   BACKGROUND — record beside capabilities, education, and now
+   BACKGROUND — capability chips
    ============================================================ */
-
-.background__grid {
-  display: grid;
-  gap: clamp(3.5rem, 7vw, 5.5rem);
-  margin-top: clamp(3.5rem, 7vw, 5.5rem);
-}
-
-@media (min-width: 1000px) {
-  .background__grid {
-    grid-template-columns: 1.05fr 1fr;
-    column-gap: clamp(3rem, 6vw, 6rem);
-  }
-}
-
-.background__grid .subsection + .subsection {
-  margin-top: clamp(2.5rem, 5vw, 3.5rem);
-}
-
-/* Record — a brass spine with one mark per post */
-.timeline {
-  list-style: none;
-  position: relative;
-  padding-left: 2rem;
-}
-
-.timeline::before {
-  content: '';
-  position: absolute;
-  left: 0.3rem;
-  top: 0.6rem;
-  bottom: 0.6rem;
-  width: 1px;
-  background: linear-gradient(180deg, var(--color-accent), rgba(var(--color-accent-rgb), 0.15));
-  transform: scaleY(var(--spine, 1));
-  transform-origin: top center;
-}
-
-.timeline__item {
-  position: relative;
-  padding-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
-}
-
-.timeline__item:last-child {
-  padding-bottom: 0;
-}
-
-.timeline__item::before {
-  content: '';
-  position: absolute;
-  left: calc(-2rem + 0.3rem - 0.3rem);
-  top: 0.35rem;
-  width: 0.65rem;
-  height: 0.65rem;
-  border: 1px solid var(--color-accent);
-  background: var(--color-bg);
-  transform: rotate(45deg);
-}
-
-.timeline__item:first-child::before {
-  background: var(--color-accent);
-}
-
-.timeline__when {
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-  margin-bottom: 0.5rem;
-}
-
-.timeline__org {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
-  font-weight: 600;
-  line-height: 1.08;
-  text-transform: uppercase;
-  color: var(--color-ink);
-  margin-bottom: 0.4rem;
-}
-
-.timeline__role {
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-  margin-bottom: 0.7rem;
-}
-
-.timeline__desc {
-  font-size: 0.97rem;
-  line-height: 1.65;
-  color: var(--color-ink-muted);
-  max-width: 46ch;
-}
 
 .chips {
   list-style: none;
@@ -3433,37 +3388,8 @@ html:not(.js) .topbar__toggle { display: none; }
   transform: translateY(-2px);
 }
 
-.nowlist {
-  list-style: none;
-}
-
-.nowlist li {
-  position: relative;
-  padding: 0.6rem 0 0.6rem 1.4rem;
-  font-size: 1rem;
-  line-height: 1.55;
-  color: var(--color-ink);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.nowlist li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 1.2em;
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--color-accent);
-  animation: beat 2.4s ease-in-out infinite;
-}
-
-.nowlist li:nth-child(2)::before { animation-delay: 0.5s; }
-.nowlist li:nth-child(3)::before { animation-delay: 1s; }
-
 @media (prefers-reduced-motion: reduce) {
   .chips li { transition: none; }
-  .nowlist li::before { animation: none; }
 }
 
 
@@ -3638,6 +3564,7 @@ html:not(.js) .topbar__toggle { display: none; }
   padding: clamp(0.85rem, 2vw, 1.4rem) clamp(1rem, 2.5vw, 1.75rem);
   background: linear-gradient(180deg, rgba(7, 9, 12, 0.75), transparent);
   pointer-events: none;
+  font-variant-numeric: tabular-nums;
 }
 
 .game__hud-item {
@@ -3905,6 +3832,7 @@ html:not(.js) .topbar__toggle { display: none; }
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .connect__grid {
@@ -4098,6 +4026,52 @@ html:not(.js) .topbar__toggle { display: none; }
   line-height: 1.6;
   color: var(--color-ink-muted);
   max-width: 52ch;
+}
+
+.brief__webmail {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--color-accent-rgb), 0.45);
+  text-underline-offset: 0.25em;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.brief__webmail:hover,
+.brief__webmail:focus-visible {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-accent);
+}
+
+/* Quiet technical craft note (engagements/) */
+.colophon {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding: 1.1rem 1.35rem;
+  border-left: 2px solid rgba(var(--color-accent-rgb), 0.55);
+  background: rgba(var(--color-accent-rgb), 0.04);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--color-ink-muted);
+  max-width: 60ch;
+}
+
+.colophon strong,
+.colophon__label {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.colophon a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.colophon a:hover,
+.colophon a:focus-visible {
+  color: var(--color-ink);
 }
 
 
