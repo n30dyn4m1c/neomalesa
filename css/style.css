@@ -2744,8 +2744,22 @@ html:not(.js) .topbar__toggle { display: none; }
 
 .paths__tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   border-bottom: 1px solid var(--color-border);
+}
+
+/* Four readers: two by two on small screens, one row from 800px */
+.paths__tab:nth-child(n + 3) {
+  border-top: 1px solid var(--color-border);
+}
+.paths__tabs .paths__tab:nth-child(3) {
+  border-left: 0;
+}
+
+@media (min-width: 800px) {
+  .paths__tabs { grid-template-columns: repeat(4, 1fr); }
+  .paths__tab:nth-child(n + 3) { border-top: 0; }
+  .paths__tabs .paths__tab:nth-child(3) { border-left: 1px solid var(--color-border); }
 }
 
 .paths__tab {
