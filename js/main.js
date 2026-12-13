@@ -244,50 +244,19 @@ function initThesis() {
 
 
 /* ============================================================
-   FIGURES — count up once, the first time they are seen
+   FIGURES — the stats bar is static HTML and is never animated,
+   so crawlers, screenshots and slow devices always read the true
+   figure (a count-up once showed "1998" for the 2026 prize).
+   The only change made here: a figure marked data-since="YYYY"
+   is kept equal to the years elapsed, so it stays true each January.
    ============================================================ */
 
 function initCounters() {
-  const figures = document.querySelectorAll('[data-count]');
-  if (!figures.length) return;
-
-  figures.forEach((el) => {
-    // "Years of published writing" stays true without an edit each January
-    const since = parseInt(el.dataset.countSince, 10);
-    if (since) el.dataset.count = String(new Date().getFullYear() - since);
-    el.textContent = el.dataset.count;
+  document.querySelectorAll('[data-since]').forEach((el) => {
+    const since = parseInt(el.dataset.since, 10);
+    const years = new Date().getFullYear() - since;
+    if (since && years > 0) el.textContent = String(years);
   });
-
-  if (prefersReducedMotion() || !('IntersectionObserver' in window)) return;
-
-  const run = (el) => {
-    const target = parseInt(el.dataset.count, 10);
-    // A year reads better counting through recent decades than up from zero
-    const from = 'countPlain' in el.dataset ? target - 36 : 0;
-    const duration = 1600;
-    const started = performance.now();
-
-    const tick = (now) => {
-      const t = clamp((now - started) / duration, 0, 1);
-      const eased = 1 - Math.pow(1 - t, 4);
-      el.textContent = String(Math.round(from + (target - from) * eased));
-      if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  };
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        observer.unobserve(entry.target);
-        run(entry.target);
-      });
-    },
-    { threshold: 0.6 }
-  );
-
-  figures.forEach((el) => observer.observe(el));
 }
 
 

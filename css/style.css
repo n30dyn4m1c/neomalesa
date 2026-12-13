@@ -1263,6 +1263,16 @@ body::after {
   margin-top: 0;
 }
 
+/* Two PNG policy essays kept in reach, whatever the feed's latest three are */
+.writing__pinned {
+  color: var(--color-ink-muted);
+  line-height: 1.7;
+  margin-bottom: var(--space-md);
+}
+.writing__list + .writing__pinned + .section__more {
+  margin-top: 0;
+}
+
 
 /* ============================================================
    CAPABILITIES & CREDENTIALS
