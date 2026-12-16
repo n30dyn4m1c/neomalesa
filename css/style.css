@@ -1445,6 +1445,9 @@ body::after {
     align-items: flex-start;
     gap: 0.35rem;
   }
+  .resources__title {
+    padding-right: 2.5rem;
+  }
   .resources__arrow {
     display: none;
   }
