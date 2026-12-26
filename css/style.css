@@ -319,90 +319,6 @@ body::after {
 }
 
 
-/* ============================================================
-   DOWNLOAD — a slim band above the hero (home page only)
-   Its top padding clears the fixed top bar.
-   ============================================================ */
-
-.download {
-  padding: 4.4rem clamp(1.25rem, 3.5vw, 3rem) 0.8rem;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.download__inner {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0.1rem 1rem;
-  max-width: 96rem;
-  margin-inline: auto;
-}
-
-.download__name {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-.download__meta {
-  display: block;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  color: var(--color-ink-muted);
-}
-
-/* The top bar's soft shade is for the portrait; keep it off the button */
-.topbar:has(~ main .download)::before {
-  bottom: 0;
-}
-
-@media (max-width: 599px) {
-  .download__sep { display: none; }
-  .download__needs { display: block; }
-}
-
-.download__btn {
-  padding-inline: 1.25rem;
-}
-
-.download__help {
-  grid-column: 1 / -1;
-  font-size: 0.9rem;
-}
-
-.download__help summary {
-  width: fit-content;
-  padding-block: 0.45rem;
-  color: var(--color-accent);
-  cursor: pointer;
-}
-
-.download__steps {
-  padding: 0.2rem 0 0.6rem 1.3rem;
-}
-
-/* The band already clears the top bar, so the hero gives that space back
-   and both still fit the first screen */
-@media (min-width: 900px) {
-  .download__inner {
-    grid-template-columns: auto auto 1fr;
-    column-gap: 1.75rem;
-  }
-  .download__help {
-    grid-column: 3;
-  }
-  .download + .hero {
-    min-height: calc(100vh - 8.5rem);
-  }
-  .download + .hero .hero__text {
-    padding-top: clamp(0.75rem, 1.5vh, 3rem);
-  }
-}
-
-
 /* ---- Kicker (place line) ---- */
 .hero__kicker {
   font-family: var(--font-body);
@@ -450,6 +366,84 @@ body::after {
 
 .js .hero__name.is-visible .name-mask:nth-child(2) .name-line {
   transition-delay: 0.14s;
+}
+
+
+/* ---- Download — Kumul Cruiser, directly under the name ---- */
+.download {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 1rem;
+  max-width: 42rem;
+  margin-top: clamp(0.9rem, 2.5vh, 1.5rem);
+}
+
+.download__text {
+  grid-column: 1 / -1;
+  margin-bottom: 0.7rem;
+}
+
+.download__title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.download__line {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.download__meta {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+}
+
+.download__help {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
+}
+
+.download__help summary {
+  width: fit-content;
+  padding-block: 0.45rem;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.download__steps {
+  padding: 0.2rem 0 0.4rem 1.3rem;
+}
+
+/* Wider screens: the requirements and the install steps share the button's
+   row, which keeps the hero short */
+@media (min-width: 600px) {
+  .download .btn {
+    grid-row: 2 / span 2;
+    align-self: start;
+  }
+  .download__help {
+    grid-column: 2;
+  }
+  .download__help summary {
+    padding-block: 0.1rem;
+  }
+}
+
+/* Phones: a shorter portrait, so the name and the download beneath it
+   reach the first screen */
+@media (max-width: 599px) and (orientation: portrait) {
+  .hero__portrait {
+    aspect-ratio: auto;
+    height: 38vh;
+    height: 38svh;
+  }
+  .hero__text {
+    padding-top: 1.4rem;
+  }
 }
 
 
