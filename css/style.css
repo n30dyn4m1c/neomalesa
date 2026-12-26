@@ -2492,6 +2492,137 @@ body::after {
   .topbar__name { display: none; }
 }
 
+/* ---- Announcement strip — home page only, above the top bar ----
+   The bar sticks instead of being fixed, so it starts beneath the strip and
+   takes the top edge once the strip scrolls away. Its negative margin keeps
+   it over the hero, taking no room of its own. */
+.announce {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 1rem;
+  padding: 0.7rem clamp(1.25rem, 3.5vw, 3rem) 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--color-bg);
+  background: var(--color-accent);
+}
+
+.announce__text {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.announce__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.announce__btn {
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border-color: var(--color-bg);
+}
+
+.announce__btn:hover,
+.announce__btn:focus-visible {
+  color: var(--color-bg);
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.announce :focus-visible {
+  outline-color: var(--color-bg);
+}
+
+.announce__meta {
+  padding-block: 0.4rem;
+}
+
+.announce__help summary {
+  padding-block: 0.4rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.announce__help[open] {
+  grid-column: 1 / -1;
+}
+
+.announce__steps {
+  padding: 0.1rem 0 0.6rem 1.2rem;
+}
+
+/* Phones: the button runs the full width */
+@media (max-width: 599px) {
+  .announce {
+    column-gap: 0.75rem;
+  }
+  .announce__text,
+  .announce__btn {
+    grid-column: 1 / -1;
+  }
+  .announce__btn {
+    margin-top: 0.55rem;
+  }
+  .announce__name {
+    font-size: 2.2rem;
+  }
+}
+
+/* Wider screens: one row, centred */
+@media (min-width: 900px) {
+  .announce {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 1.75rem;
+    padding-block: 0.4rem;
+  }
+  .announce__text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: 1.15rem;
+  }
+  .announce__help[open] {
+    flex-basis: 100%;
+  }
+  .announce__help[open] summary,
+  .announce__steps {
+    width: fit-content;
+    margin-inline: auto;
+  }
+}
+
+/* The brand link returns to the very top, strip included */
+.announce ~ main .hero {
+  scroll-margin-top: 12rem;
+}
+
+.announce ~ .topbar {
+  position: sticky;
+  height: 3.9rem;
+  margin-bottom: -3.9rem;
+}
+
+/* The open menu locks <html>; the body must not become the scroller, or the
+   bar would stop sticking. At the top of the page the strip gives its room to the
+   menu sheet; further down it is already out of view. */
+.menu-open body {
+  overflow: visible;
+}
+
+.menu-open .announce:has(~ .topbar:not(.is-scrolled)) {
+  display: none;
+}
+
 /* Without scripting the sheet cannot open — show the links in a row instead */
 html:not(.js) .topbar__nav { display: none; }
 html:not(.js) .topbar__toggle { display: none; }
