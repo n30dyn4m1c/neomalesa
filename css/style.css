@@ -2497,61 +2497,113 @@ body::after {
    takes the top edge once the strip scrolls away. Its negative margin keeps
    it over the hero, taking no room of its own. */
 .announce {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: center;
   gap: 0 1rem;
-  padding: 0.3rem clamp(1rem, 3.5vw, 3rem) 0.35rem;
-  font-size: 0.8rem;
+  padding: 0.7rem clamp(1.25rem, 3.5vw, 3rem) 0.4rem;
+  font-size: 0.85rem;
   line-height: 1.4;
-  color: var(--color-ink-muted);
-  background: var(--color-surface);
-  border-bottom: 1px solid rgba(var(--color-accent-rgb), 0.45);
+  color: var(--color-bg);
+  background: var(--color-accent);
 }
 
-.announce__link {
-  padding-block: 0.5rem 0.3rem;
+.announce__text {
   font-size: 1rem;
   font-weight: 500;
-  color: var(--color-accent);
-  text-underline-offset: 0.25em;
+  line-height: 1.25;
 }
 
-.announce__link:hover,
-.announce__link:focus-visible {
+.announce__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.announce__btn {
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
   color: var(--color-ink);
+  background: var(--color-bg);
+  border-color: var(--color-bg);
+}
+
+.announce__btn:hover,
+.announce__btn:focus-visible {
+  color: var(--color-bg);
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.announce :focus-visible {
+  outline-color: var(--color-bg);
+}
+
+.announce__meta {
+  padding-block: 0.4rem;
 }
 
 .announce__help summary {
-  padding-block: 0.3rem;
-  color: var(--color-ink);
+  padding-block: 0.4rem;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .announce__help[open] {
-  flex-basis: 100%;
-}
-
-.announce__help[open] summary {
-  width: fit-content;
-  margin-inline: auto;
+  grid-column: 1 / -1;
 }
 
 .announce__steps {
-  width: fit-content;
-  margin-inline: auto;
-  padding: 0.2rem 0 0.5rem 1.2rem;
-  font-size: 0.9rem;
-  color: var(--color-ink);
+  padding: 0.1rem 0 0.6rem 1.2rem;
 }
 
-/* Phones: the link has the first row to itself */
-@media (max-width: 767px) {
-  .announce__link {
-    flex-basis: 100%;
-    text-align: center;
+/* Phones: the button runs the full width */
+@media (max-width: 599px) {
+  .announce {
+    column-gap: 0.75rem;
   }
+  .announce__text,
+  .announce__btn {
+    grid-column: 1 / -1;
+  }
+  .announce__btn {
+    margin-top: 0.55rem;
+  }
+  .announce__name {
+    font-size: 2.2rem;
+  }
+}
+
+/* Wider screens: one row, centred */
+@media (min-width: 900px) {
+  .announce {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 1.75rem;
+    padding-block: 0.4rem;
+  }
+  .announce__text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: 1.15rem;
+  }
+  .announce__help[open] {
+    flex-basis: 100%;
+  }
+  .announce__help[open] summary,
+  .announce__steps {
+    width: fit-content;
+    margin-inline: auto;
+  }
+}
+
+/* The brand link returns to the very top, strip included */
+.announce ~ main .hero {
+  scroll-margin-top: 12rem;
 }
 
 .announce ~ .topbar {
