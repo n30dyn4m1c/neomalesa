@@ -102,6 +102,7 @@ Where Playwright + Chromium are available, use them for screenshots at 360px and
 
 ## Other docs
 
+- [docs/DECISIONS.md](docs/DECISIONS.md): what Neo has decided. Read it before starting, and add an entry when Neo makes a decision.
 - `README.md` — features, file structure, hosting and DNS, how to add posts and edit the home page.
 - `STYLE_GUIDE.md` — voice, mechanics and visual identity.
 - `POSITIONING_PLAN.md` — repositioning plan (see Copy and voice).
